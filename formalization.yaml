@@ -1,0 +1,168 @@
+version: "v0.4"
+result_origin: source-based
+
+project:
+  name: "Effective rational Szpiro and the area height of elliptic curves"
+  description: >-
+    For every globally minimal integral Weierstrass equation of nonzero
+    discriminant, let N be the Ogg infimum conductor defined by the Tate
+    tests in the challenge. With n natural, ε = 1/(n+6) and
+    B = 6(K_EV(n)(36N)^(1+ε))^(1/(2(1−5ε))), we prove
+    max(|c₄|³, c₆², 1728|Δ|) ≤ B¹² and an area-defined Faltings height
+    bound of log B. The primitive recursive constant K_EV is larger than
+    Alpöge's prescribed tower. We prove the divisor estimate and the
+    index-one case for p² ∤ Δ. The full Tamagawa index product bound
+    assumes a component estimate at p² ∣ Δ. Over number fields we derive
+    bounds for the minimal discriminant, j-height and naive curve height
+    conditional on field abc with specified constants.
+  authors: ["Sigurd Høystad"]
+  responsible_maintainers: ["Sigurd Høystad"]
+  license: "Apache-2.0"
+
+sources:
+  - title: "SzpiroConjecture and SzpiroConjectureSharp"
+    authors: ["Levent Alpöge"]
+    type: Lean statements
+    relationship: adapts
+    id: "https://alpo.ge/statements_only.tar.gz"
+    location: "SzpiroConjecture.lean and SzpiroConjectureSharp.lean, archive entries dated 7 December 2026"
+    note: >-
+      The definitions follow these formulations. We replace the rational
+      constant T₃(12(n+5)+90) by K_EV(n) and assume ComponentBound for the
+      product. The field conclusions require explicit abc hypotheses.
+      Neither complete conjunction is claimed.
+  - title: "Discriminant et conducteur des courbes elliptiques"
+    authors: ["L. Szpiro"]
+    type: paper
+    relationship: background
+    id: "https://www.numdam.org/item/AST_1990__183__7_0/"
+    location: "Astérisque 183 (1990), 7–18, Conjecture 1"
+    note: "Historical discriminant–conductor problem. The quantitative statements here follow Alpöge's conventions."
+  - title: "Elliptic Curves and Wild Ramification"
+    authors: ["A. P. Ogg"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.2307/2373092"
+    location: "American Journal of Mathematics 89 (1967)"
+    note: "Background for the equation relating conductor exponent, discriminant order and component count."
+  - title: "Algorithm for determining the type of a singular fiber in an elliptic pencil"
+    authors: ["J. Tate"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.1007/BFb0097582"
+    location: "Modular Functions of One Variable IV (1975), 33–52"
+    note: "Background on reduction types. We use explicit coefficient tests and prove the needed existence at p ≥ 5."
+  - title: "Endlichkeitssätze für abelsche Varietäten über Zahlkörpern"
+    authors: ["G. Faltings"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.1007/BF01388432"
+    location: "Inventiones mathematicae 73 (1983), 349–366"
+    note: "Height background. The complex integral normalization here comes from SzpiroConjectureSharp."
+  - title: "ABC allows us to count squarefrees"
+    authors: ["Andrew Granville"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.1155/S1073792898000592"
+    location: "International Mathematics Research Notices 1998, issue 19, 991–1009"
+    note: "Context for the radical estimate. The effective input is the pinned Lean development below."
+  - title: "Vojta’s conjecture and strong Bombieri–Lang"
+    authors: ["OpenAI"]
+    type: preprint
+    relationship: background
+    id: "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf"
+    location: "11 December 2026"
+    note: "The integer probe obstruction enters through GranvilleRidout."
+  - title: "The abc conjecture"
+    authors: ["OpenAI"]
+    type: preprint
+    relationship: background
+    id: "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/paper.pdf"
+    location: "11 December 2026"
+    note: "Witt-ring methods enter through GranvilleRidout. We do not extract the field hypotheses from this paper."
+
+related_formalizations:
+  - id: "https://github.com/saasom/effective-granville-ridout-roth/tree/c9639a711c8d4546fa6b61c793086f47a74edbe7"
+    relationship: builds-on
+    note: "The rational proof applies EffectiveGranville.effective_granville_additive to X² − X with homogenizing degree three."
+  - id: "https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI"
+    relationship: builds-on
+    note: "Indirect dependency via the adapted OAI modules in GranvilleRidout. The separate field reduction imports none of them."
+  - id: "https://alpo.ge/statements_only.tar.gz"
+    relationship: adapts
+    note: "The two Lean statements supply the target conventions. This repository supplies proofs with the changes described above."
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11G05", "11G50"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Gemini Neon", "GPT 6.3 Astra"]
+      framework: "ChatGPT and OpenAI Codex"
+      tool_setup: "Lean 4.35.0, Mathlib, Lake Comparator, Lean kernel and con-ron"
+  notes: >-
+    Under Sigurd Høystad's direction, Gemini Neon and GPT 6.3 Astra contributed
+    to mathematical exploration, Lean proofs, documentation and verification.
+
+status:
+  scope: >-
+    The rational size and area inequalities with K_EV, both computability
+    results, the divisor estimate and index_simple are unconditional.
+    The product assumes ComponentBound and the field inequalities assume
+    field abc. We use the specified Ogg infimum and subgroup index without
+    proving comparison with other conductor or component definitions.
+    Counts refer to the solution. The independent statement fixture has
+    ten comparison placeholders and is excluded from the proof.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "SzpiroKO.effective_rational_szpiro"
+      file: "SzpiroKO/Size.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+    - declaration: "SzpiroKO.effective_rational_faltings_height"
+      file: "SzpiroKO/Faltings.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+    - declaration: "SzpiroKO.divisor_product_real"
+      file: "SzpiroKO/Divisors.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+    - declaration: "SzpiroKO.index_simple"
+      file: "SzpiroKO/Tamagawa.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+    - declaration: "SzpiroKO.effective_rational_tamagawa_bound"
+      file: "SzpiroKO/Tamagawa.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+    - declaration: "SzpiroKO.field_szpiro_of_abc"
+      file: "SzpiroKO/Field.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+    - declaration: "SzpiroKO.field_sharp"
+      file: "SzpiroKO/FieldArchive.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+    - declaration: "SzpiroKO.field_original"
+      file: "SzpiroKO/FieldArchive.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+    - declaration: "SzpiroKO.K_EV_primrec"
+      file: "SzpiroKO/Computability.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+    - declaration: "SzpiroKO.constantComputable"
+      file: "SzpiroKO/Computability.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+
+review:
+  status: agent-reviewed
+  notes: >-
+    Local agent review of statement correspondence, proof, dependencies,
+    bibliography and metadata. Priority is unknown. No peer review or
+    comprehensive literature search is claimed.
