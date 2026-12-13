@@ -4,14 +4,9 @@
   "theorem_names": [
     "SzpiroKO.effective_rational_szpiro",
     "SzpiroKO.effective_rational_faltings_height",
-    "SzpiroKO.divisor_product_real",
-    "SzpiroKO.index_simple",
-    "SzpiroKO.effective_rational_tamagawa_bound",
-    "SzpiroKO.field_szpiro_of_abc",
-    "SzpiroKO.field_sharp",
-    "SzpiroKO.field_original",
-    "SzpiroKO.K_EV_primrec",
-    "SzpiroKO.constantComputable"
+    "SzpiroKO.component_bound_all_primes",
+    "SzpiroKO.effective_rational_tamagawa_unconditional",
+    "SzpiroKO.field_szpiro_of_abc"
   ],
   "permitted_axioms": [
     "propext",

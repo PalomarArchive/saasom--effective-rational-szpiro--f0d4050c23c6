@@ -1,5 +1,5 @@
 name = "EffectiveRationalSzpiro"
-version = "1.0.0"
+version = "2.0.0"
 defaultTargets = ["SzpiroKO"]
 
 [leanOptions]
@@ -18,6 +18,11 @@ rev = "c9639a711c8d4546fa6b61c793086f47a74edbe7"
 [[lean_lib]]
 name = "SzpiroKO"
 globs = ["SzpiroKO.+"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "SzpiroTamagawa"
+globs = ["SzpiroTamagawa.+"]
 leanOptions = { warningAsError = true }
 
 [[lean_lib]]

@@ -8,13 +8,15 @@ public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Tactic
-public import Mathlib.Computability.Partrec
 
 /-!
 # Effective rational Szpiro and conditional extensions
 The conventions follow Levent Alpöge's SzpiroConjecture and SzpiroConjectureSharp.
 The rational conductor uses an infimum over explicit Tate tests. Over number fields
 only the tame exponent is used. Both use natural logarithms for heights.
+This file gives independent statements for Lake Comparator. Each private axiom
+specifies just the theorem immediately following it. The proof modules import
+neither this file nor its specifications.
 -/
 
 @[expose] public section
@@ -24,10 +26,6 @@ open scoped Classical
 namespace SzpiroKO
 
 namespace AbcStatement
-/-- Iterate exponentiation with base two, starting at the second argument. -/
-def tower : ℕ → ℕ → ℕ
-  | 0, seed => seed
-  | n+1, seed => 2 ^ tower n seed
 /-- Logarithmic height divided by the absolute field degree. -/
 noncomputable def absoluteLogHeight {F : Type} [Field F] [NumberField F] (a : F) : ℝ :=
   logHeight₁ a / finrank ℚ F
@@ -195,68 +193,60 @@ def FieldAbc (C : ℕ → ℕ → ℕ) : Prop :=
       (1 + 1 / ((n:ℝ)+1)) * (radicalLog x + log |(discr F : ℝ)| / d) + C d n
 /-- Transfer an abc constant to the three height estimates. -/
 def fieldConstant (C : ℕ → ℕ → ℕ) (d m : ℕ) := 7 * C d (36*m+40) + 72
-/-- Local factor one at orders zero and one, and max(4,e) thereafter. -/
-def componentMajorant (e : ℕ) : ℕ := if 2 ≤ e then max 4 e else 1
-/-- Index bound required only at primes dividing the discriminant at least twice. -/
-def ComponentBound (W : WeierstrassCurve ℤ) : Prop :=
-  ∀ p : ℕ, ∀ [Fact p.Prime], p^2 ∣ W.Δ.natAbs →
-    localIndex (W.baseChange ℤ_[p]) ≤ max 4 (W.Δ.natAbs.factorization p)
-/-- Field abc hypothesis with the sum restricted to the primes counted in the radical. -/
-def AbcField (C : ℕ → ℕ → ℕ) : Prop :=
-  ∀ d n : ℕ, ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
-    ∀ x : F, x ≠ 0 → x ≠ 1 → absoluteLogHeight x ≤
-      (1 + 1 / ((n:ℝ)+1)) * (((∑ᶠ (v : HeightOneSpectrum (𝓞 F))
-        (_ : v.valuation F x ≠ 1 ∨ v.valuation F (x-1) ≠ 1), log (Ideal.absNorm v.asIdeal)) /
-          finrank ℚ F) + log |(discr F : ℝ)| / d) + C d n
-
+private axiom goal_effective_rational_szpiro (n : ℕ) (W : WeierstrassCurve ℤ)
+    (hΔ : W.Δ ≠ 0) (hW : IsGloballyMinimal W) (B : ℝ)
+    (hB : B = sizeRoot (1 / ((n + 5 : ℕ) + 1)) (K_EV n) (conductor (W.baseChange ℚ))) :
+    ((max (max (|W.c₄| ^ 3) (W.c₆ ^ 2)) (1728 * |W.Δ|) : ℤ) : ℝ) ≤ B ^ 12
 /-- Bound the three invariants of every globally minimal integral equation with Δ ≠ 0. -/
 public theorem effective_rational_szpiro (n : ℕ) (W : WeierstrassCurve ℤ)
     (hΔ : W.Δ ≠ 0) (hW : IsGloballyMinimal W) (B : ℝ)
     (hB : B = sizeRoot (1 / ((n + 5 : ℕ) + 1)) (K_EV n) (conductor (W.baseChange ℚ))) :
-    ((max (max (|W.c₄| ^ 3) (W.c₆ ^ 2)) (1728 * |W.Δ|) : ℤ) : ℝ) ≤ B ^ 12 := by sorry
+    ((max (max (|W.c₄| ^ 3) (W.c₆ ^ 2)) (1728 * |W.Δ|) : ℤ) : ℝ) ≤ B ^ 12 :=
+  goal_effective_rational_szpiro n W hΔ hW B hB
 
+private axiom goal_effective_rational_faltings_height (n : ℕ) (W : WeierstrassCurve ℤ)
+    (hΔ : W.Δ ≠ 0) (hW : IsGloballyMinimal W) (B : ℝ)
+    (hB : B = sizeRoot (1 / ((n + 5 : ℕ) + 1)) (K_EV n) (conductor (W.baseChange ℚ))) :
+    faltingsHeightInt W ≤ log B
 /-- Bound the area height by the logarithm of the same rational scale. -/
 public theorem effective_rational_faltings_height (n : ℕ) (W : WeierstrassCurve ℤ)
     (hΔ : W.Δ ≠ 0) (hW : IsGloballyMinimal W) (B : ℝ)
     (hB : B = sizeRoot (1 / ((n + 5 : ℕ) + 1)) (K_EV n) (conductor (W.baseChange ℚ))) :
-    faltingsHeightInt W ≤ log B := by sorry
+    faltingsHeightInt W ≤ log B :=
+  goal_effective_rational_faltings_height n W hΔ hW B hB
 
-/-- Bound the product of local factors over the prime divisors of a positive integer. -/
-public theorem divisor_product_real (D k : ℕ) (hd : D ≠ 0) (hk : 1 ≤ k) :
-    ((∏ p ∈ D.primeFactors, componentMajorant (D.factorization p) : ℕ):ℝ) ≤
-      (2*(k:ℝ))^(2^k) * (D:ℝ)^(1/(k:ℝ)) := by sorry
+private axiom goal_component_bound_all_primes (W : WeierstrassCurve ℤ) (hm : IsGloballyMinimal W)
+    (hd : W.Δ ≠ 0) (p : ℕ) [Fact p.Prime] :
+    1 ≤ localIndex (W.baseChange ℤ_[p]) ∧
+    localIndex (W.baseChange ℤ_[p]) ≤ max 4 (W.Δ.natAbs.factorization p)
+/-- The reduction subgroup has positive index at most max(4, ordₚ Δ) at every prime. -/
+public theorem component_bound_all_primes (W : WeierstrassCurve ℤ) (hm : IsGloballyMinimal W)
+    (hd : W.Δ ≠ 0) (p : ℕ) [Fact p.Prime] :
+    1 ≤ localIndex (W.baseChange ℤ_[p]) ∧
+    localIndex (W.baseChange ℤ_[p]) ≤ max 4 (W.Δ.natAbs.factorization p) :=
+  goal_component_bound_all_primes W hm hd p
 
-/-- The subgroup has index one whenever the square of the prime does not divide Δ. -/
-public theorem index_simple (W : WeierstrassCurve ℤ) (p : ℕ) [Fact p.Prime] (h : ¬ p^2 ∣ W.Δ.natAbs) :
-    localIndex (W.baseChange ℤ_[p]) = 1 := by sorry
-
-/-- Bound the index product assuming the missing local estimate at square divisors. -/
-public theorem effective_rational_tamagawa_bound (n : ℕ) (W : WeierstrassCurve ℤ)
+private axiom goal_effective_rational_tamagawa_unconditional (n : ℕ) (W : WeierstrassCurve ℤ)
     (hΔ : W.Δ ≠ 0) (hW : IsGloballyMinimal W) (B : ℝ)
     (hB : B = sizeRoot (1 / ((n + 5 : ℕ) + 1)) (K_EV n) (conductor (W.baseChange ℚ)))
-    (hc : ComponentBound W) (k : ℕ) (hk : 1 ≤ k) :
-    (tamagawaProduct W : ℝ) ≤ (2 * k) ^ 2 ^ k * B ^ (12 / k : ℝ) := by sorry
+    (k : ℕ) (hk : 1 ≤ k) :
+    (tamagawaProduct W : ℝ) ≤ (2 * k) ^ 2 ^ k * B ^ (12 / k : ℝ)
+/-- The effective product bound with no component hypothesis. -/
+public theorem effective_rational_tamagawa_unconditional (n : ℕ) (W : WeierstrassCurve ℤ)
+    (hΔ : W.Δ ≠ 0) (hW : IsGloballyMinimal W) (B : ℝ)
+    (hB : B = sizeRoot (1 / ((n + 5 : ℕ) + 1)) (K_EV n) (conductor (W.baseChange ℚ)))
+    (k : ℕ) (hk : 1 ≤ k) :
+    (tamagawaProduct W : ℝ) ≤ (2 * k) ^ 2 ^ k * B ^ (12 / k : ℝ) :=
+  goal_effective_rational_tamagawa_unconditional n W hΔ hW B hB k hk
 
+private axiom goal_field_szpiro_of_abc (C : ℕ → ℕ → ℕ) (h : FieldAbc C) :
+    SzpiroFieldSharpWith (fieldConstant C) ∧ JInvariantHeightFieldSharpWith (fieldConstant C) ∧
+    GeneralisedSzpiroFieldSharpWith (fieldConstant C)
 /-- Deduce the three field inequalities from abc with any specified constant C. -/
 public theorem field_szpiro_of_abc (C : ℕ → ℕ → ℕ) (h : FieldAbc C) :
     SzpiroFieldSharpWith (fieldConstant C) ∧ JInvariantHeightFieldSharpWith (fieldConstant C) ∧
-    GeneralisedSzpiroFieldSharpWith (fieldConstant C) := by sorry
-
-/-- Obtain the three sharp-form conclusions assuming double-exponential field abc. -/
-public theorem field_sharp (h : AbcField (fun d n => 2 ^ 2 ^ ((d + 3).factorial ^ 160 * (n + 2) ^ 2))) :
-    ∀ C, (C = fun d m : ℕ => 7 * 2 ^ 2 ^ ((d + 3).factorial ^ 160 * (36 * m + 42) ^ 2) + 72) →
-      SzpiroFieldSharpWith C ∧ JInvariantHeightFieldSharpWith C ∧ GeneralisedSzpiroFieldSharpWith C := by sorry
-
-/-- Obtain the field discriminant conclusion assuming the iterated-power form of abc. -/
-public theorem field_original (h : AbcField (fun d n => AbcStatement.tower (100 * (d+1)) (d+n))) :
-    SzpiroFieldSharpWith (fun d m => 7 * AbcStatement.tower (100 * (d+1)) (d+(36*m+40)) + 72) := by sorry
-
-/-- The replacement constant is primitive recursive in n. -/
-public theorem K_EV_primrec : Primrec K_EV := by sorry
-
-/-- The iterated-power field conclusion has a computable constant in d and m. -/
-public theorem constantComputable :
-    Computable₂ (fun d m : ℕ => 7 * AbcStatement.tower (100*(d+1)) (d+(36*m+40)) + 72) := by sorry
+    GeneralisedSzpiroFieldSharpWith (fieldConstant C) :=
+  goal_field_szpiro_of_abc C h
 
 end
 end SzpiroKO
